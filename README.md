@@ -68,3 +68,5 @@ npx expo start
 
 ## 📄 License
 MIT License. Preserved titles archived for historical and interactive emulation purposes.
+
+&copy; MaskedOps 2026

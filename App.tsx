@@ -309,6 +309,7 @@ export default function App() {
               enabling thousands of retro, indie, and preserved games without exceeding 1GB
               storage. All game states and user profiles sync securely locally and to the cloud.
             </Text>
+            <Text style={styles.footerCopyright}>© MaskedOps 2026</Text>
           </View>
         </ScrollView>
 
@@ -564,5 +565,10 @@ const styles = StyleSheet.create({
     color: '#6F7994',
     fontSize: 11,
     lineHeight: 16,
+  },
+  footerCopyright: {
+    color: '#8B95B3',
+    fontSize: 11,
+    marginTop: 10,
   },
 });
