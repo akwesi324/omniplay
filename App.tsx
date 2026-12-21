@@ -1,3 +1,4 @@
+import ArcadeStage from './src/components/ArcadeStage';
 import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
@@ -8,6 +9,7 @@ import {
   SafeAreaView,
   StatusBar,
   Image,
+  Platform,
 } from 'react-native';
 import { Game, UserProfile } from './src/types/game';
 import { GAMES_CATALOG, CATEGORIES_METADATA } from './src/data/gamesCatalog';
@@ -17,6 +19,8 @@ import { CategoryRail } from './src/components/CategoryRail';
 import { GameCard } from './src/components/GameCard';
 import { GamePlayerModal } from './src/components/GamePlayerModal';
 import { AuthModal } from './src/components/AuthModal';
+
+const onWeb = Platform.OS === 'web';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -185,13 +189,14 @@ export default function App() {
         >
           {/* Spotlight Hero Banner (Only on 'All' tab with no active search) */}
           {activeTab === 'all' && searchQuery.trim().length === 0 && (
-            <View style={styles.heroCard}>
-              <Image
+            <View style={[styles.heroCard, onWeb && styles.heroCardWeb]}>
+              {!onWeb && <Image
                 source={{ uri: featuredGame.coverUrl }}
                 style={styles.heroImage}
                 resizeMode="cover"
-              />
-              <View style={styles.heroGradient}>
+              />}
+              <ArcadeStage />
+              <View style={[styles.heroGradient, onWeb && styles.heroGradientWeb]}>
                 <View style={styles.heroBadgeRow}>
                   <View style={styles.heroSpotlightTag}>
                     <Text style={styles.heroSpotlightText}>🔥 FEATURED RELEASE</Text>
@@ -405,6 +410,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#161926',
     borderWidth: 1,
     borderColor: '#262E44',
+  },
+  heroCardWeb: {
+    height: 440,
+    borderRadius: 28,
+  },
+  heroGradientWeb: {
+    backgroundColor: 'transparent',
+    padding: 28,
+    maxWidth: 520,
   },
   heroImage: {
     width: '100%',
