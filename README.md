@@ -69,4 +69,4 @@ npx expo start
 ## 📄 License
 MIT License. Preserved titles archived for historical and interactive emulation purposes.
 
-<img src="assets/black-ninja.png" alt="" width="44" align="middle"> &copy; MaskedOps 2026
+<img src="assets/black-ninja.png" alt="" width="44" align="middle"> &copy; Masked Group 2026

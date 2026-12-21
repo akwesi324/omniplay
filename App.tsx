@@ -311,7 +311,7 @@ export default function App() {
             </Text>
             <View style={styles.footerCopyright}>
               <Image source={require('./assets/black-ninja.png')} style={styles.footerNinja} accessible={false} />
-              <Text style={styles.footerCopyrightText}>© MaskedOps 2026</Text>
+              <Text style={styles.footerCopyrightText}>© Masked Group 2026</Text>
             </View>
           </View>
         </ScrollView>
