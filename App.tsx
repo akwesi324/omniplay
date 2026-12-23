@@ -21,6 +21,7 @@ import { GamePlayerModal } from './src/components/GamePlayerModal';
 import { AuthModal } from './src/components/AuthModal';
 import { SignInGate, authCall, whoAmI, type Account } from './src/components/SignInGate';
 import { startGuide } from './src/services/masked-guide';
+import { StartingGuide, showStartingGuide } from './src/components/StartingGuide';
 
 const onWeb = Platform.OS === 'web';
 
@@ -105,7 +106,8 @@ export default function App() {
 
   // Masked Group starting guide (web): once per account on this device, after signing in.
   const guide = (force = false) => {
-    if (Platform.OS !== 'web' || !account) return;
+    if (Platform.OS !== 'web') { if (force) showStartingGuide(); return; }
+    if (!account) return;
     startGuide({ id: `omniplay:${account.id}`, accent: '#00F59B', onAccent: '#06140F', force, steps: [
       { title: `Welcome, ${account.username}`, body: 'OmniPlay is an arcade of small games that run in your browser, with touch and keyboard controls.' },
       { title: 'Categories', body: 'Browse by kind of game, or show everything.', target: '[data-testid="omni-tabs"]' },
@@ -341,11 +343,19 @@ export default function App() {
             </View>
             <View style={styles.footerCopyright}>
               <Text style={styles.footerCopyrightText}>Signed in as {account.username} · </Text>
-              {Platform.OS === 'web' && <><TouchableOpacity testID="omni-guide" accessibilityRole="button" onPress={() => guide(true)}><Text style={[styles.footerCopyrightText, styles.footerLink]}>Guide</Text></TouchableOpacity><Text style={styles.footerCopyrightText}> · </Text></>}
+              {<><TouchableOpacity testID="omni-guide" accessibilityRole="button" onPress={() => guide(true)}><Text style={[styles.footerCopyrightText, styles.footerLink]}>Guide</Text></TouchableOpacity><Text style={styles.footerCopyrightText}> · </Text></>}
               <TouchableOpacity accessibilityRole="button" onPress={() => { authCall('signout').catch(() => {}).finally(() => setAccount(null)); }}><Text style={[styles.footerCopyrightText, styles.footerLink]}>Sign out</Text></TouchableOpacity>
             </View>
           </View>
         </ScrollView>
+
+        {Platform.OS !== 'web' && <StartingGuide id={`omniplay:${account.id}`} accent="#00F59B" onAccent="#06140F" steps={[
+          { title: `Welcome, ${account.username}`, body: 'OmniPlay is an arcade of small games, with touch controls and haptics.' },
+          { title: 'Categories', body: 'Swipe the category pills to browse by kind of game, or show everything.' },
+          { title: 'Search', body: 'The search button at the top finds a game by name.' },
+          { title: 'Your profile', body: 'Tap your profile to pick a gamer tag and avatar. Favourites, saves and XP stay on this phone.' },
+          { title: 'Come back any time', body: 'Tap Guide at the bottom of the list to see this again. Sign out is next to it.' },
+        ]} />}
 
         {/* Game Player Fullscreen Modal */}
         <GamePlayerModal
