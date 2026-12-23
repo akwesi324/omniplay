@@ -19,10 +19,15 @@ import { CategoryRail } from './src/components/CategoryRail';
 import { GameCard } from './src/components/GameCard';
 import { GamePlayerModal } from './src/components/GamePlayerModal';
 import { AuthModal } from './src/components/AuthModal';
+import { SignInGate, authCall, whoAmI, type Account } from './src/components/SignInGate';
+import { startGuide } from './src/services/masked-guide';
 
 const onWeb = Platform.OS === 'web';
 
 export default function App() {
+  // Invite-only account (Masked Group). undefined while checking, null when signed out.
+  const [account, setAccount] = useState<Account | null | undefined>(undefined);
+  useEffect(() => { whoAmI().then(setAccount); }, []);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
@@ -98,9 +103,25 @@ export default function App() {
     return list;
   };
 
+  // Masked Group starting guide (web): once per account on this device, after signing in.
+  const guide = (force = false) => {
+    if (Platform.OS !== 'web' || !account) return;
+    startGuide({ id: `omniplay:${account.id}`, accent: '#00F59B', onAccent: '#06140F', force, steps: [
+      { title: `Welcome, ${account.username}`, body: 'OmniPlay is an arcade of small games that run in your browser, with touch and keyboard controls.' },
+      { title: 'Categories', body: 'Browse by kind of game, or show everything.', target: '[data-testid="omni-tabs"]' },
+      { title: 'Search', body: 'Find a game by name.', target: '[data-testid="omni-search"]' },
+      { title: 'Your profile', body: 'Pick a gamer tag and avatar. Your favourites, saves and XP stay on this device.', target: '[data-testid="omni-profile"]' },
+      { title: 'Come back any time', body: 'The Guide link at the bottom opens this again. Sign out is next to it.', target: '[data-testid="omni-guide"]' },
+    ] });
+  };
+  useEffect(() => { if (!account) return; const t = setTimeout(() => guide(), 900); return () => clearTimeout(t); }, [account?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const filteredGames = getFilteredGames();
   const featuredGame: Game =
     GAMES_CATALOG.find((g: Game) => g.category === 'featured') || GAMES_CATALOG[0];
+
+  if (account === undefined) return <SafeAreaView style={styles.safeArea}><StatusBar barStyle="light-content" /></SafeAreaView>;
+  if (!account) return <SafeAreaView style={styles.safeArea}><StatusBar barStyle="light-content" /><SignInGate onIn={setAccount} /></SafeAreaView>;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -120,7 +141,7 @@ export default function App() {
         />
 
         {/* Category Tabs */}
-        <View style={styles.tabsContainer}>
+        <View style={styles.tabsContainer} testID="omni-tabs">
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -312,11 +333,16 @@ export default function App() {
             <Text style={styles.footerText}>
               Every title executes via high-speed native canvas & WebGL virtualization engines,
               enabling thousands of retro, indie, and preserved games without exceeding 1GB
-              storage. All game states and user profiles sync securely locally and to the cloud.
+              storage. Game saves, favourites and your profile stay on this device. Your account only signs you in.
             </Text>
             <View style={styles.footerCopyright}>
               <Image source={require('./assets/black-ninja.png')} style={styles.footerNinja} accessible={false} />
-              <Text style={styles.footerCopyrightText}>© Masked Group 2026</Text>
+              <Text style={styles.footerCopyrightText}>© Masked Group 2026. All rights reserved.</Text>
+            </View>
+            <View style={styles.footerCopyright}>
+              <Text style={styles.footerCopyrightText}>Signed in as {account.username} · </Text>
+              {Platform.OS === 'web' && <><TouchableOpacity testID="omni-guide" accessibilityRole="button" onPress={() => guide(true)}><Text style={[styles.footerCopyrightText, styles.footerLink]}>Guide</Text></TouchableOpacity><Text style={styles.footerCopyrightText}> · </Text></>}
+              <TouchableOpacity accessibilityRole="button" onPress={() => { authCall('signout').catch(() => {}).finally(() => setAccount(null)); }}><Text style={[styles.footerCopyrightText, styles.footerLink]}>Sign out</Text></TouchableOpacity>
             </View>
           </View>
         </ScrollView>
@@ -345,6 +371,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  footerLink: { textDecorationLine: 'underline', paddingVertical: 12 },
   safeArea: {
     flex: 1,
     backgroundColor: '#0A0B10',

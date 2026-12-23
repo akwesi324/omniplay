@@ -44,6 +44,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         <View style={styles.rightActions}>
           {/* Search Toggle Button */}
           <TouchableOpacity
+            testID="omni-search"
+            accessibilityLabel={isSearchOpen ? 'Close search' : 'Search games'}
             style={[styles.iconBtn, isSearchOpen && styles.iconBtnActive]}
             onPress={onToggleSearch}
             activeOpacity={0.7}
@@ -53,6 +55,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
           {/* User Profile Pill */}
           <TouchableOpacity
+            testID="omni-profile"
+            accessibilityLabel="Your profile"
             style={styles.profilePill}
             onPress={onOpenProfile}
             activeOpacity={0.7}
