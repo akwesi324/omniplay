@@ -149,7 +149,7 @@ export const GamePlayerModal: React.FC<GamePlayerModalProps> = ({
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
       <StatusBar barStyle="light-content" />
-      <View style={styles.container}>
+      <View style={styles.container} testID="playing">
         {/* HUD Top Bar */}
         <View style={styles.hudBar}>
           <TouchableOpacity style={styles.exitBtn} onPress={onClose} activeOpacity={0.7}>
